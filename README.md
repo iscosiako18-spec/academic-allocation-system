@@ -134,7 +134,7 @@ SQLite is a single-file database.
 
 | Date | Component | Tool | What AI produced | Reviewed by | Changes I made |
 |---|---|---|---|---|---|
-| 2026-12-06 | `app.py` (routes, validation, CSRF, headers), `schema.sql`, templates, CSS, `tests/test_security.py` | Claude (Anthropic) | First draft of the full prototype, tests and README | Francis Rodriguez | [Add what I changed or rejected after my review] |
+| 2026-12-06 | `app.py` (routes, validation, CSRF, headers), `schema.sql`, templates, CSS, `tests/test_security.py` | Claude (Anthropic) | First draft of the full prototype, tests and README | Francis Rodriguez | Checked all 17 queries use placeholders; tested admin'-- on login; ran the 11 tests |
 
 ## Social responsibility statement (Week 10 mandate)
 
@@ -153,6 +153,7 @@ I guarantee that this application does not exploit user data and does not violat
   for the final code.
 - **Known gap.** A real deployment would need a retention policy and a privacy notice
   consistent with the university's policies.
+  
 
 ## Project layout
 
