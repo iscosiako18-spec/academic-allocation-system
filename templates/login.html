@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in - Tutor Allocation{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Log in</h1>
+  <p class="muted">Department coordinators assign tutors. Tutors see their own slots.</p>
+  <form method="post" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username <input name="username" autocomplete="username" maxlength="50" required autofocus></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" maxlength="200" required></label>
+    <button type="submit">Log in</button>
+  </form>
+</section>
+{% endblock %}

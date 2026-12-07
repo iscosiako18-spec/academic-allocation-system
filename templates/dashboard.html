@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Tutor Allocation{% endblock %}
+{% block content %}
+<h1>{% if g.user.role == 'admin' %}Weekly tutorial slots{% else %}My tutorial slots{% endif %}</h1>
+<p class="summary">
+  {% if g.user.role == 'admin' %}
+    {% if short == 0 %}Every slot has all the tutors it needs.{% else %}{{ short }} tutor place{{ '' if short == 1 else 's' }} still to fill across {{ total }} slot{{ '' if total == 1 else 's' }}.{% endif %}
+  {% else %}
+    {{ total }} slot{{ '' if total == 1 else 's' }} assigned to you this week.
+  {% endif %}
+</p>
+
+<form method="get" class="inline search">
+  <label>Course code <input name="q" value="{{ q }}" maxlength="20" placeholder="COMP"></label>
+  <button type="submit">Filter</button>
+  {% if q %}<a href="{{ url_for('dashboard') }}">Clear</a>{% endif %}
+</form>
+
+{% for day, slots in by_day.items() %}
+  {% if slots %}
+  <section class="day">
+    <h2>{{ {'Mon':'Monday','Tue':'Tuesday','Wed':'Wednesday','Thu':'Thursday','Fri':'Friday'}[day] }}</h2>
+    <ul class="slots">
+      {% for s in slots %}
+      <li>
+        <a href="{{ url_for('slot_detail', slot_id=s.id) }}">
+          <span class="time">{{ s.start_time }} to {{ s.end_time }}</span>
+          <span class="course">{{ s.course_code }}</span>
+          <span class="room">{{ s.room }}</span>
+          <span class="fill {{ 'full' if s.filled >= s.tutors_needed else 'open' }}">
+            {{ s.filled }} of {{ s.tutors_needed }} tutors{% if s.filled >= s.tutors_needed %} (full){% else %} (needs {{ s.tutors_needed - s.filled }}){% endif %}
+          </span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+{% else %}{% endfor %}
+{% if total == 0 %}<p class="empty">No slots match{% if q %} "{{ q }}"{% endif %}.</p>{% endif %}
+
+{% if g.user.role == 'admin' %}
+<section class="panel">
+  <h2>Add a tutorial slot</h2>
+  <form method="post" action="{{ url_for('create_slot') }}" class="grid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Course code <input name="course_code" placeholder="COMP1010" maxlength="8" required></label>
+    <label>Day
+      <select name="day">{% for d in ['Mon','Tue','Wed','Thu','Fri'] %}<option>{{ d }}</option>{% endfor %}</select>
+    </label>
+    <label>Start <input name="start_time" type="time" required></label>
+    <label>End <input name="end_time" type="time" required></label>
+    <label>Room <input name="room" maxlength="30" required></label>
+    <label>Tutors needed <input name="tutors_needed" type="number" min="1" max="10" value="1" required></label>
+    <button type="submit">Add slot</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

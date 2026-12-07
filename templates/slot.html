@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ slot.course_code }} - Tutor Allocation{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('dashboard') }}">Back to slots</a></p>
+<h1>{{ slot.course_code }}</h1>
+<p class="summary">{{ slot.day }} {{ slot.start_time }} to {{ slot.end_time }}, room {{ slot.room }}. Needs {{ slot.tutors_needed }} tutor{{ '' if slot.tutors_needed == 1 else 's' }}.</p>
+
+<section class="panel">
+  <h2>Assigned tutors ({{ assigned|length }} of {{ slot.tutors_needed }})</h2>
+  {% if assigned %}
+  <ul class="people">
+    {% for t in assigned %}
+    <li>
+      <span>{{ t.full_name }}</span>
+      {% if g.user.role == 'admin' %}
+      <form method="post" action="{{ url_for('unassign', slot_id=slot.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="tutor_id" value="{{ t.id }}">
+        <button class="ghost" type="submit">Remove {{ t.full_name }}</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">No tutors assigned yet.</p>
+  {% endif %}
+</section>
+
+{% if g.user.role == 'admin' %}
+<section class="panel">
+  <h2>Assign a tutor</h2>
+  {% if available %}
+  <form method="post" action="{{ url_for('assign', slot_id=slot.id) }}" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Tutor
+      <select name="tutor_id" required>
+        {% for t in available %}<option value="{{ t.id }}">{{ t.full_name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Assign tutor</button>
+  </form>
+  {% else %}
+  <p class="empty">Every tutor is already assigned to this slot.</p>
+  {% endif %}
+</section>
+<form method="post" action="{{ url_for('delete_slot', slot_id=slot.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="danger" type="submit">Delete this slot</button>
+</form>
+{% endif %}
+{% endblock %}
